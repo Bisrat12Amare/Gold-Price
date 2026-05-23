@@ -1,0 +1,237 @@
+{
+  "info": {
+    "name": "Werq (ወርቅ) Supabase API",
+    "description": "Postman collection for Werq gold price backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "SUPABASE_URL", "value": "http://127.0.0.1:54321" },
+    { "key": "SUPABASE_ANON_KEY", "value": "your-anon-key" },
+    { "key": "ACCESS_TOKEN", "value": "" },
+    { "key": "REFRESH_TOKEN", "value": "" },
+    { "key": "USER_ID", "value": "" },
+    { "key": "GOLD_PRICE_ID", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Sign Up",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@werq.app\",\n  \"password\": \"WerqUser123!\"\n}"
+            },
+            "url": "{{SUPABASE_URL}}/auth/v1/signup"
+          }
+        },
+        {
+          "name": "Sign In",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.access_token) {",
+                  "  pm.collectionVariables.set('ACCESS_TOKEN', json.access_token);",
+                  "  pm.collectionVariables.set('REFRESH_TOKEN', json.refresh_token);",
+                  "  pm.collectionVariables.set('USER_ID', json.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@werq.app\",\n  \"password\": \"WerqAdmin123!\"\n}"
+            },
+            "url": "{{SUPABASE_URL}}/auth/v1/token?grant_type=password"
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{REFRESH_TOKEN}}\"\n}"
+            },
+            "url": "{{SUPABASE_URL}}/auth/v1/token?grant_type=refresh_token"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gold Prices",
+      "item": [
+        {
+          "name": "List Active Prices (Public)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{SUPABASE_ANON_KEY}}" }
+            ],
+            "url": {
+              "raw": "{{SUPABASE_URL}}/rest/v1/gold_prices?is_active=eq.true&order=display_order.asc",
+              "host": ["{{SUPABASE_URL}}"],
+              "path": ["rest", "v1", "gold_prices"],
+              "query": [
+                { "key": "is_active", "value": "eq.true" },
+                { "key": "order", "value": "display_order.asc" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "RPC get_active_gold_prices",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{SUPABASE_ANON_KEY}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"p_currency\": \"ETB\" }"
+            },
+            "url": "{{SUPABASE_URL}}/rest/v1/rpc/get_active_gold_prices"
+          }
+        },
+        {
+          "name": "Admin Update Price",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Set GOLD_PRICE_ID from a prior List Active Prices response"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Prefer", "value": "return=representation" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"buy_price\": 9900,\n  \"sell_price\": 10180,\n  \"notes\": \"Postman test update\"\n}"
+            },
+            "url": "{{SUPABASE_URL}}/rest/v1/gold_prices?id=eq.{{GOLD_PRICE_ID}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Announcements",
+      "item": [
+        {
+          "name": "RPC get_published_announcements",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{SUPABASE_ANON_KEY}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"p_limit\": 10 }"
+            },
+            "url": "{{SUPABASE_URL}}/rest/v1/rpc/get_published_announcements"
+          }
+        },
+        {
+          "name": "Admin Create Announcement",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Prefer", "value": "return=representation" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Test Announcement\",\n  \"body\": \"Created from Postman.\",\n  \"summary\": \"Test\",\n  \"priority\": \"normal\",\n  \"is_published\": true,\n  \"target_audience\": \"all\"\n}"
+            },
+            "url": "{{SUPABASE_URL}}/rest/v1/announcements"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profiles & Subscriptions",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
+            ],
+            "url": "{{SUPABASE_URL}}/rest/v1/profiles?id=eq.{{USER_ID}}&select=*"
+          }
+        },
+        {
+          "name": "RPC get_my_subscription",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{SUPABASE_URL}}/rest/v1/rpc/get_my_subscription"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Edge Functions",
+      "item": [
+        {
+          "name": "update-gold-price",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+              { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{GOLD_PRICE_ID}}\",\n  \"buy_price\": 9900,\n  \"sell_price\": 10180\n}"
+            },
+            "url": "{{SUPABASE_URL}}/functions/v1/update-gold-price"
+          }
+        }
+      ]
+    }
+  ]
+}

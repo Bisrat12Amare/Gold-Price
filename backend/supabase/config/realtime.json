@@ -1,0 +1,30 @@
+{
+  "channels": [
+    {
+      "name": "gold_prices_live",
+      "table": "gold_prices",
+      "schema": "public",
+      "events": ["INSERT", "UPDATE", "DELETE"],
+      "filter": "is_active=eq.true",
+      "description": "Live price board updates for all clients"
+    },
+    {
+      "name": "announcements_live",
+      "table": "announcements",
+      "schema": "public",
+      "events": ["INSERT", "UPDATE"],
+      "filter": "is_published=eq.true",
+      "description": "New or updated published announcements"
+    },
+    {
+      "name": "subscriptions_user",
+      "table": "subscriptions",
+      "schema": "public",
+      "events": ["INSERT", "UPDATE", "DELETE"],
+      "filter": "user_id=eq.{user_id}",
+      "description": "Authenticated user subscription status changes"
+    }
+  ],
+  "replica_identity": "FULL",
+  "publication": "supabase_realtime"
+}

@@ -1,0 +1,8 @@
+.env
+assets/.env.local
+*.iml
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies

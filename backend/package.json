@@ -1,0 +1,23 @@
+{
+  "name": "werq-backend",
+  "version": "1.0.0",
+  "description": "Werq (ወርቅ) gold price tracking — Supabase backend tooling",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "node scripts/create-test-users.mjs",
+    "db:reset": "supabase db reset",
+    "db:push": "supabase db push",
+    "start": "supabase start",
+    "stop": "supabase stop",
+    "functions:deploy": "supabase functions deploy update-gold-price",
+    "test:sql": "supabase test db"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "project": "werq-gold-price",
+  "description": "Werq (ወርቅ) gold price tracking database configuration reference",
+  "schemas": ["public"],
+  "tables": {
+    "profiles": {
+      "rls": true,
+      "realtime": false,
+      "description": "User profiles linked to auth.users"
+    },
+    "gold_prices": {
+      "rls": true,
+      "realtime": true,
+      "description": "Live gold price board"
+    },
+    "gold_price_history": {
+      "rls": true,
+      "realtime": false,
+      "description": "Historical price snapshots"
+    },
+    "subscriptions": {
+      "rls": true,
+      "realtime": true,
+      "description": "User subscription plans"
+    },
+    "announcements": {
+      "rls": true,
+      "realtime": true,
+      "description": "Platform announcements"
+    }
+  },
+  "roles": {
+    "anon": "Public read access to active prices and published announcements",
+    "authenticated": "User profile, own subscription, admin writes",
+    "service_role": "Bypasses RLS — server-side only, never in Flutter app"
+  }
+}
